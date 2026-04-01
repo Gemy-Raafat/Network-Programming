@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Programming Exam - Gamal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        
+        /* Prayer Animation Styles */
+        @keyframes floatIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) translateY(-100px);
+                filter: blur(20px);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1.05) translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: blur(0);
+            }
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% {
+                text-shadow: 0 0 20px rgba(16, 185, 129, 0.4),
+                             0 0 40px rgba(16, 185, 129, 0.3),
+                             0 0 60px rgba(16, 185, 129, 0.2);
+                transform: scale(1);
+            }
+            50% {
+                text-shadow: 0 0 40px rgba(16, 185, 129, 0.7),
+                             0 0 80px rgba(16, 185, 129, 0.5),
+                             0 0 120px rgba(16, 185, 129, 0.3);
+                transform: scale(1.02);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .prayer-container {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        .prayer-card {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.85), rgba(15, 23, 42, 0.9));
+            backdrop-filter: blur(20px);
+            border-radius: 60px;
+            padding: 60px 40px;
+            max-width: 700px;
+            margin: 20px;
+            border: 2px solid rgba(16, 185, 129, 0.6);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 30px rgba(16, 185, 129, 0.3);
+            animation: floatIn 1s cubic-bezier(0.34, 1.2, 0.64, 1);
+        }
+        
+        .dua-text {
+            font-family: 'Amiri', 'Cairo', serif;
+            font-size: 2.8rem;
+            line-height: 1.6;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            animation: glowPulse 3s ease-in-out infinite;
+            background: linear-gradient(135deg, #fbbf24 0%, #10b981 50%, #fbbf24 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+        
+        .dua-sub {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.4rem;
+            color: #86efac;
+            text-align: center;
+            margin-top: 20px;
+            opacity: 0.95;
+        }
+        
+        .start-prayer-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            padding: 20px 60px;
+            font-size: 2rem;
+            font-weight: bold;
+            border-radius: 60px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px -5px rgba(16, 185, 129, 0.5);
+        }
+        
+        .start-prayer-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px -5px rgba(16, 185, 129, 0.8);
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+        
+        /* Glass Effect */
+        .glass {
+            background: rgba(15, 25, 45, 0.95);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 212, 255, 0.4);
+        }
+        
+        /* Question Card Styles */
+        .question-card {
+            background: rgba(10, 20, 35, 0.98);
+            border: 2px solid #00D4FF;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+        
+        .question-text {
+            color: #FFD966;
+            font-weight: 700;
+            text-shadow: 0 0 5px rgba(0,0,0,0.5);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 20px;
+            border-right: 5px solid #FFD966;
+        }
+        
+        /* Option Styles - Improved Contrast */
+        .option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: rgba(30, 40, 60, 0.9);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            margin-bottom: 12px;
+        }
+        
+        .option:hover {
+            background: rgba(0, 212, 255, 0.25);
+            transform: translateX(8px);
+            border-color: #00D4FF;
+        }
+        
+        .option.selected {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.35), rgba(0, 212, 255, 0.2));
+            border-color: #00D4FF;
+            border-width: 2px;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+        }
+        
+        .option span {
+            color: #E2E8F0;
+            font-size: 1.1rem;
+        }
+        
+        .option.selected span {
+            color: white;
+            font-weight: 500;
+        }
+        
+        /* Dropdown Styles - Enhanced */
+        select, input {
+            background: rgba(30, 40, 60, 0.95);
+            border: 2px solid rgba(0, 212, 255, 0.6);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 20px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        select:hover, input:hover {
+            background: rgba(40, 55, 80, 0.95);
+            border-color: #00D4FF;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #00D4FF;
+            box-shadow: 0 0 0 4px rgba(0, 212, 255, 0.3);
+        }
+        
+        select option {
+            background: #0f172a;
+            color: white;
+            padding: 12px;
+            font-size: 1.1rem;
+        }
+        
+        select option:hover {
+            background: #00D4FF;
+            color: #0f172a;
+        }
+        
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+        }
+        
+        /* Welcome Section Inputs - Larger */
+        .welcome-input {
+            background: rgba(30, 40, 60, 0.95);
+            border: 2px solid rgba(0, 212, 255, 0.6);
+            padding: 18px 24px;
+            font-size: 1.2rem;
+            border-radius: 20px;
+        }
+        
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, #00D4FF 0%, #0099cc 100%);
+            color: #0f172a;
+            font-weight: bold;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+        }
+        
+        .btn-next:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+        
+        .btn-prev {
+            border: 2px solid #00D4FF;
+            background: transparent;
+            padding: 14px 32px;
+            font-size: 1.1rem;
+        }
+        
+        .btn-prev:hover:not(:disabled) {
+            background: rgba(0, 212, 255, 0.15);
+            transform: scale(1.02);
+        }
+        
+        /* Animation for sections */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .section-animate {
+            animation: slideIn 0.6s ease;
+        }
+        
+        /* Progress bar */
+        .progress-bar {
+            background: linear-gradient(90deg, #00D4FF, #FFD966);
+        }
+        
+        /* Type badge */
+        .type-badge {
+            background: linear-gradient(135deg, #00D4FF20, #FFD96620);
+            border: 1px solid #00D4FF;
+            color: #FFD966;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PRAYER SCREEN - Enhanced -->
+    <div id="prayerScreen" class="prayer-container">
+        <div class="prayer-card">
+            <div class="dua-text">
+                🤲 اللهم ارحم عمي بهجت 🤲<br>
+                واغفر له وارحمه<br>
+                وأسكنه الفردوس الأعلى
+            </div>
+            <div class="dua-sub">
+                "اللهم اجعل قبره روضة من رياض الجنة<br>
+                ولا تجعله حفرة من حفر النار"
+            </div>
+            <div style="text-align: center;">
+                <button id="prayerBtn" class="start-prayer-btn">
+                    <i class="fas fa-heart"></i> أدعو له <i class="fas fa-heart"></i>
+                </button>
+            </div>
+            <div class="dua-sub" style="font-size: 1.1rem; margin-top: 25px;">
+                <i class="fas fa-hands-praying"></i> رحمه الله وغفر له وأسكنه فسيح جناته <i class="fas fa-hands-praying"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="mainApp" style="display: none;">
+        <!-- HEADER -->
+        <div class="glass px-6 py-4 flex justify-between items-center sticky top-0 z-50">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-network-wired text-3xl text-cyan-400"></i>
+                <div>
+                    <h1 class="text-2xl font-bold text-cyan-400">Gamal Raafat</h1>
+                    <p class="text-xs text-cyan-300">Network Programming Expert</p>
+                </div>
+            </div>
+            <div class="text-sm text-cyan-300">Network Programming Exam - Revision 1</div>
+        </div>
+
+        <!-- WELCOME SCREEN -->
+        <div id="welcomeSection" class="max-w-2xl mx-auto px-4 mt-20 section-animate">
+            <div class="glass rounded-3xl p-10 text-center">
+                <i class="fas fa-graduation-cap text-7xl text-cyan-400 mb-5"></i>
+                <h1 class="text-5xl font-bold mb-3 text-cyan-400">Network Programming Exam</h1>
+                <p class="text-cyan-300 text-xl mb-10">Revision (1) - MCQ & True/False</p>
+                <div class="space-y-5 max-w-md mx-auto">
+                    <input id="nameInput" type="text" placeholder="📝 Full Name" class="welcome-input">
+                    <input id="idInput" type="text" placeholder="🆔 Student ID" class="welcome-input">
+                    <select id="sectionSelect" class="welcome-input">
+                        <option value="" disabled selected>📚 -- Select Your Section --</option>
+                        <option value="Network">📡 Network Section</option>
+                        <option value="Software">💻 Software Section</option>
+                    </select>
+                    <button id="beginBtn" class="w-full py-5 bg-gradient-to-r from-cyan-400 to-cyan-500 text-gray-900 font-bold text-2xl rounded-2xl hover:from-cyan-500 hover:to-cyan-600 transition transform hover:scale-105 shadow-xl">
+                        <i class="fas fa-play"></i> Start Exam
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXAM SCREEN -->
+        <div id="examSection" style="display: none;" class="max-w-4xl mx-auto px-4 py-8 section-animate">
+            <!-- Progress Bar -->
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-cyan-400"><i class="fas fa-question-circle"></i> Network Programming Exam</h2>
+                <div class="flex items-center gap-4">
+                    <span id="qCounter" class="text-cyan-300 font-mono text-xl font-bold">1/75</span>
+                    <div class="w-56 h-3 bg-white/20 rounded-full overflow-hidden">
+                        <div id="progressFill" class="h-full bg-gradient-to-r from-cyan-400 to-yellow-400 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="question-card rounded-3xl p-8 min-h-[480px] shadow-2xl">
+                <div class="flex justify-between mb-6">
+                    <span id="qNumber" class="text-cyan-400 text-xl font-bold bg-black/30 px-4 py-2 rounded-full">Question 1</span>
+                    <span id="qType" class="type-badge px-5 py-2 rounded-full text-sm font-bold">MCQ</span>
+                </div>
+                <p id="qText" class="question-text text-2xl mb-8 leading-relaxed">Loading...</p>
+                <div id="optionsContainer" class="space-y-3"></div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between mt-8 gap-4">
+                <button id="prevButton" class="btn-prev px-8 py-4 rounded-xl flex items-center gap-2 transition font-bold">
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <button id="nextButton" class="btn-next px-8 py-4 rounded-xl flex items-center gap-2 transition font-bold">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- RESULTS SCREEN -->
+        <div id="resultsSection" style="display: none;" class="max-w-4xl mx-auto px-4 py-8 section-animate">
+            <div class="glass rounded-3xl p-8">
+                <h2 class="text-4xl font-bold text-center mb-8 text-cyan-400"><i class="fas fa-chart-line"></i> Your Result</h2>
+                <div class="grid grid-cols-3 gap-4 text-center mb-8">
+                    <div class="bg-cyan-500/10 rounded-xl p-4 border border-cyan-400/30"><p class="text-cyan-300">Name</p><p id="resName" class="text-xl font-bold text-white"></p></div>
+                    <div class="bg-cyan-500/10 rounded-xl p-4 border border-cyan-400/30"><p class="text-cyan-300">ID</p><p id="resId" class="text-xl font-bold text-white"></p></div>
+                    <div class="bg-cyan-500/10 rounded-xl p-4 border border-cyan-400/30"><p class="text-cyan-300">Section</p><p id="resSection" class="text-xl font-bold text-white"></p></div>
+                </div>
+                <div class="text-center mb-8">
+                    <div id="resPercent" class="text-8xl font-bold text-yellow-400">0%</div>
+                    <p id="resScore" class="text-xl mt-3 text-cyan-300"></p>
+                </div>
+                <div class="flex justify-center gap-8 mb-8">
+                    <div class="text-2xl bg-emerald-500/20 px-6 py-3 rounded-full border border-emerald-400"><i class="fas fa-check-circle text-emerald-400"></i> <span id="correctCount">0</span> Correct</div>
+                    <div class="text-2xl bg-red-500/20 px-6 py-3 rounded-full border border-red-400"><i class="fas fa-times-circle text-red-400"></i> <span id="wrongCount">0</span> Wrong</div>
+                </div>
+                <h3 class="text-2xl font-bold mb-4 text-cyan-400"><i class="fas fa-book-open"></i> Review Mistakes</h3>
+                <div id="mistakesList" class="max-h-96 overflow-auto space-y-4"></div>
+                <div class="text-center mt-8">
+                    <button id="restartBtn" class="px-8 py-3 border-2 border-cyan-400 rounded-xl hover:bg-cyan-400 hover:text-gray-900 transition font-bold text-lg">
+                        <i class="fas fa-redo"></i> Take Exam Again
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== QUESTIONS DATA ====================
+        const QUESTIONS = [
+            {text: "Network programming mainly focuses on:", options: ["A. Hardware design", "B. Writing standalone programs", "C. Communication between programs over a network", "D. Database management"], correct: 2},
+            {text: "A computer network consists of:", options: ["A. Devices only", "B. Data only", "C. Devices + Connection + Data", "D. Internet only"], correct: 2},
+            {text: "In Client–Server architecture, who provides the service?", options: ["A. Client", "B. Router", "C. Server", "D. Switch"], correct: 2},
+            {text: "Which application uses Client–Server architecture?", options: ["A. Torrent", "B. Web browsing", "C. Blockchain", "D. P2P sharing"], correct: 1},
+            {text: "What is a disadvantage of Client–Server architecture?", options: ["A. No control", "B. Server failure affects clients", "C. Difficult communication", "D. High performance"], correct: 1},
+            {text: "Which statement about Peer-to-Peer (P2P) networks is correct?", options: ["A. There is one central server", "B. Nodes cannot share resources", "C. Each node acts as both client and server", "D. It has centralized control"], correct: 2},
+            {text: "A port number is used to:", options: ["A. Identify a computer", "B. Identify a service on a computer", "C. Identify a protocol", "D. Identify a network"], correct: 1},
+            {text: "A socket is defined as:", options: ["A. Port only", "B. IP address only", "C. IP address + Port number", "D. MAC address"], correct: 2},
+            {text: "Ports in the range 1-1023 are used for:", options: ["A. Custom applications", "B. Temporary services", "C. Standard network services", "D. Gaming services"], correct: 2},
+            {text: "Which port is commonly used for HTTPS?", options: ["A. 21", "B. 25", "C. 80", "D. 443"], correct: 3},
+            {text: "The OSI model contains:", options: ["A. 5 layers", "B. 6 layers", "C. 7 layers", "D. 8 layers"], correct: 2},
+            {text: "Which layer is closest to the end user?", options: ["A. Session layer", "B. Presentation layer", "C. Application layer", "D. Transport layer"], correct: 2},
+            {text: "Which layer performs data encryption?", options: ["A. Network layer", "B. Presentation layer", "C. Data link layer", "D. Physical layer"], correct: 1},
+            {text: "Which layer is responsible for routing?", options: ["A. Network layer", "B. Transport layer", "C. Session layer", "D. Application layer"], correct: 0},
+            {text: "The data unit of the transport layer is:", options: ["A. Packet", "B. Frame", "C. Segment", "D. Bit"], correct: 2},
+            {text: "Which layer uses MAC address?", options: ["A. Transport layer", "B. Network layer", "C. Data link layer", "D. Physical layer"], correct: 2},
+            {text: "The data unit of the physical layer is:", options: ["A. Frame", "B. Segment", "C. Packet", "D. Bits"], correct: 3},
+            {text: "What is the function of the Physical Layer?", options: ["A. Data Encryption", "B. Data Compression", "C. Transferring machine language to signal", "D. Logical Addressing"], correct: 2},
+            {text: "Encapsulation means:", options: ["A. Removing headers", "B. Adding headers and trailers", "C. Data compression", "D. Encryption only"], correct: 1},
+            {text: "CRC is used for:", options: ["A. Routing", "B. Error detection", "C. Encryption", "D. Compression"], correct: 1},
+            {text: "Data at the sender moves from:", options: ["A. Layer 1 → Layer 7", "B. Layer 7 → Layer 1", "C. Layer 3 → Layer 5", "D. Layer 2 → Layer 6"], correct: 1},
+            {text: "Which error detection method uses a parity bit to check for errors?", options: ["A. Checksum", "B. Cyclic Redundancy Check", "C. Parity Check", "D. None of the above"], correct: 2},
+            {text: "TCP is:", options: ["A. Connectionless", "B. Connection-oriented", "C. Faster than UDP", "D. Unreliable"], correct: 1},
+            {text: "UDP is:", options: ["A. Reliable", "B. Connection-oriented", "C. Connectionless", "D. Slower than TCP"], correct: 2},
+            {text: "UDP is commonly used in:", options: ["A. File transfer", "B. Email", "C. Streaming", "D. Database systems"], correct: 2},
+            {text: "TCP guarantees:", options: ["A. Data loss", "B. Ordered delivery", "C. Fast transmission only", "D. No error checking"], correct: 1},
+            {text: "Which package is used for network programming in Java?", options: ["A. java.io", "B. java.net", "C. java.util", "D. java.lang"], correct: 1},
+            {text: "Which class is used to obtain the IP address?", options: ["A. Socket", "B. ServerSocket", "C. InetAddress", "D. URL"], correct: 2},
+            {text: "What does the getLocalHost() method return?", options: ["A. The port number", "B. The hostname of the client", "C. The IP address of the local machine", "D. The server connection"], correct: 2},
+            {text: "Which class listens for incoming connections?", options: ["A. Socket", "B. ServerSocket", "C. DatagramSocket", "D. Scanner"], correct: 1},
+            {text: "Which method waits for client connection?", options: ["A. start()", "B. connect()", "C. accept()", "D. run()"], correct: 2},
+            {text: "Which class creates a TCP client connection?", options: ["A. ServerSocket", "B. Socket", "C. InetAddress", "D. URL"], correct: 1},
+            {text: "Which class sends UDP datagrams?", options: ["A. ServerSocket", "B. Socket", "C. DatagramSocket", "D. InetAddress"], correct: 2},
+            {text: "What is the first step in setting up a UDP server in Java?", options: ["A. Create a buffer for incoming datagrams.", "B. Accept an incoming datagram.", "C. Retrieve the data from the buffer.", "D. Create a DatagramSocket object."], correct: 3},
+            {text: "A thread is:", options: ["A. Independent program", "B. Lightweight unit of execution inside a process", "C. Hardware process", "D. Network protocol"], correct: 1},
+            {text: "Why are threads used in servers?", options: ["A. Increase memory usage", "B. Handle multiple clients simultaneously", "C. Reduce server speed", "D. Stop communication"], correct: 1},
+            {text: "Which method starts a new thread?", options: ["A. run()", "B. start()", "C. sleep()", "D. interrupt()"], correct: 1},
+            {text: "Which method pauses a thread temporarily?", options: ["A. wait()", "B. notify()", "C. sleep()", "D. run()"], correct: 2},
+            {text: "Which method breaks a sleeping thread?", options: ["A. stop()", "B. interrupt()", "C. notify()", "D. close()"], correct: 1},
+            {text: "Network programming allows applications to communicate over a network.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "A computer network consists only of devices.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "Client-Server architecture has centralized control.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "In Client-Server architecture, clients provide services to the server.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "In P2P architecture, each node can act as both client and server.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "P2P architecture has no central server.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "A port number identifies a service on a computer.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "A socket identifies a unique connection.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "A socket is defined as IP address + Port number.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "Ports in the range 1–1023 are used for custom applications.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "Port 443 is used for HTTPS.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "A single server can run multiple services using the same port number.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "The OSI model consists of seven layers.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "Data moves from Layer 1 to Layer 7 at the sender side.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "The Application layer is closest to the end user.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "The Presentation layer performs data encryption.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "The Session layer controls the dialogue between computers.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "The Transport layer uses port numbers.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "The Network layer uses MAC addresses.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "The Data Link layer is responsible for error detection.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "The Physical layer transmits data as signals.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "Encapsulation means removing headers from data.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "CRC is used for error detection.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "TCP is a connectionless protocol.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "UDP is faster than TCP.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "TCP guarantees ordered delivery of data.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "TCP guarantees delivery of data, but it does not guarantee that data will arrive in the same order it was sent.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "The java.net package is used for network programming in Java.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "The InetAddress class is used to retrieve IP addresses.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "The ServerSocket class is used to create client connections.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "The accept() method in the ServerSocket class is used to listen for incoming client connections.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "The application must be running first on the client side before the server side.", options: ["True", "False"], correct: 1, type: "tf"},
+            {text: "In UDP communication, a single DatagramSocket can handle multiple clients without creating a separate socket for each one.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "A thread is a lightweight unit of execution inside a process.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "Threads share the process memory but each thread has its own stack.", options: ["True", "False"], correct: 0, type: "tf"},
+            {text: "The start() method creates a completely new thread and executes the run() method concurrently.", options: ["True", "False"], correct: 0, type: "tf"}
+        ];
+
+        // Add type property to all questions
+        for(let i = 0; i < QUESTIONS.length; i++) {
+            if(!QUESTIONS[i].type) QUESTIONS[i].type = "mcq";
+        }
+
+        // ==================== GLOBAL VARIABLES ====================
+        let currentQ = 0;
+        let studentInfo = { name: "", id: "", section: "" };
+        let answers = new Array(75).fill(null);
+        
+        // ==================== DOM ELEMENTS ====================
+        let prayerScreen, mainApp, welcomeSection, examSection, resultsSection;
+        let prevBtn, nextBtn, restartBtn, beginBtn, prayerBtn;
+        
+        // ==================== FUNCTIONS ====================
+        function init() {
+            prayerScreen = document.getElementById('prayerScreen');
+            mainApp = document.getElementById('mainApp');
+            welcomeSection = document.getElementById('welcomeSection');
+            examSection = document.getElementById('examSection');
+            resultsSection = document.getElementById('resultsSection');
+            prevBtn = document.getElementById('prevButton');
+            nextBtn = document.getElementById('nextButton');
+            restartBtn = document.getElementById('restartBtn');
+            beginBtn = document.getElementById('beginBtn');
+            prayerBtn = document.getElementById('prayerBtn');
+            
+            prayerBtn.onclick = function() {
+                prayerScreen.style.opacity = '0';
+                prayerScreen.style.transition = 'opacity 0.8s ease';
+                setTimeout(() => {
+                    prayerScreen.style.display = 'none';
+                    mainApp.style.display = 'block';
+                    welcomeSection.style.display = 'block';
+                }, 800);
+            };
+            
+            beginBtn.onclick = startExam;
+            prevBtn.onclick = previousQuestion;
+            nextBtn.onclick = nextQuestion;
+            restartBtn.onclick = function() { location.reload(); };
+        }
+        
+        function startExam() {
+            let name = document.getElementById('nameInput').value.trim();
+            let id = document.getElementById('idInput').value.trim();
+            let section = document.getElementById('sectionSelect').value;
+            
+            if(!section) {
+                alert("⚠️ Please select your section");
+                return;
+            }
+            
+            studentInfo = { name: name || "Student", id: id || "000000", section: section };
+            
+            welcomeSection.style.display = 'none';
+            examSection.style.display = 'block';
+            currentQ = 0;
+            answers.fill(null);
+            showQuestion();
+        }
+        
+        function showQuestion() {
+            let q = QUESTIONS[currentQ];
+            let selectedAnswer = answers[currentQ];
+            
+            document.getElementById('qNumber').innerHTML = `📌 Question ${currentQ + 1}`;
+            document.getElementById('qText').innerHTML = q.text;
+            document.getElementById('qType').innerHTML = q.type.toUpperCase();
+            document.getElementById('qCounter').innerHTML = `${currentQ + 1}/75`;
+            
+            let percent = ((currentQ + 1) / 75) * 100;
+            document.getElementById('progressFill').style.width = percent + '%';
+            
+            let optionsHtml = '';
+            for(let i = 0; i < q.options.length; i++) {
+                let isSelected = (selectedAnswer === i);
+                optionsHtml += `
+                    <div class="option p-4 rounded-xl cursor-pointer transition flex items-center gap-3 ${isSelected ? 'selected' : ''}" data-opt-index="${i}">
+                        <input type="radio" name="qOption" class="w-5 h-5 accent-cyan-400" ${isSelected ? 'checked' : ''}>
+                        <span class="text-lg">${q.options[i]}</span>
+                    </div>
+                `;
+            }
+            
+            let container = document.getElementById('optionsContainer');
+            container.innerHTML = optionsHtml;
+            
+            let opts = document.querySelectorAll('.option');
+            opts.forEach(opt => {
+                opt.onclick = function(e) {
+                    let idx = parseInt(this.dataset.optIndex);
+                    selectAnswer(idx);
+                };
+            });
+            
+            prevBtn.disabled = (currentQ === 0);
+            if(currentQ === 74) {
+                nextBtn.innerHTML = '✓ Submit Exam <i class="fas fa-check-circle"></i>';
+            } else {
+                nextBtn.innerHTML = 'Next <i class="fas fa-arrow-right"></i>';
+            }
+        }
+        
+        function selectAnswer(choice) {
+            answers[currentQ] = choice;
+            
+            let opts = document.querySelectorAll('.option');
+            opts.forEach((opt, idx) => {
+                if(idx === choice) {
+                    opt.classList.add('selected');
+                    let radio = opt.querySelector('input');
+                    if(radio) radio.checked = true;
+                } else {
+                    opt.classList.remove('selected');
+                    let radio = opt.querySelector('input');
+                    if(radio) radio.checked = false;
+                }
+            });
+        }
+        
+        function previousQuestion() {
+            if(currentQ > 0) {
+                currentQ--;
+                showQuestion();
+            }
+        }
+        
+        function nextQuestion() {
+            if(currentQ < 74) {
+                currentQ++;
+                showQuestion();
+            } else {
+                submitExam();
+            }
+        }
+        
+        function submitExam() {
+            let correct = 0;
+            let mistakes = [];
+            
+            for(let i = 0; i < QUESTIONS.length; i++) {
+                let userAnswer = answers[i];
+                let correctAnswer = QUESTIONS[i].correct;
+                
+                if(userAnswer === correctAnswer) {
+                    correct++;
+                } else {
+                    mistakes.push({
+                        num: i + 1,
+                        question: QUESTIONS[i].text,
+                        userAnswer: userAnswer !== null ? QUESTIONS[i].options[userAnswer] : "Not answered",
+                        correctAnswer: QUESTIONS[i].options[correctAnswer]
+                    });
+                }
+            }
+            
+            let percent = Math.round((correct / 75) * 100);
+            
+            examSection.style.display = 'none';
+            resultsSection.style.display = 'block';
+            
+            document.getElementById('resName').innerHTML = studentInfo.name;
+            document.getElementById('resId').innerHTML = studentInfo.id;
+            document.getElementById('resSection').innerHTML = studentInfo.section;
+            document.getElementById('resPercent').innerHTML = percent + '%';
+            document.getElementById('resScore').innerHTML = `✨ You got ${correct} out of 75 correct ✨`;
+            document.getElementById('correctCount').innerHTML = correct;
+            document.getElementById('wrongCount').innerHTML = 75 - correct;
+            
+            let mistakesHtml = '';
+            if(mistakes.length === 0) {
+                mistakesHtml = '<div class="text-center text-emerald-400 text-xl py-8">🎉 Perfect! All answers are correct! 🎉</div>';
+            } else {
+                mistakes.forEach(m => {
+                    mistakesHtml += `
+                        <div class="bg-red-500/10 p-5 rounded-xl border-r-4 border-red-400">
+                            <div class="text-red-400 font-bold mb-2 text-lg">❌ Question ${m.num}</div>
+                            <div class="mb-3 text-white">${m.question}</div>
+                            <div class="text-red-300">⚠️ Your answer: ${m.userAnswer}</div>
+                            <div class="text-emerald-400">✓ Correct: ${m.correctAnswer}</div>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('mistakesList').innerHTML = mistakesHtml;
+        }
+        
+        window.onload = init;
+    </script>
+</body>
+</html>
